@@ -88,6 +88,15 @@ Not now: each needs a concrete reason before it moves up.
   (README, Testing on a fresh box) on Ubuntu and macOS. A CI badge comes
   with it.
 - **More tool packages:** `nvim`, `bat`.
+- **A `tuios` package** (`tuios/.config/tuios/config.toml` only), once
+  rebound keys or a layout template are worth carrying to a new machine.
+  Until then the config is five non-default keys on a pre-1.0 tool (0.13.3
+  on 2026-12-01) whose options may still move; keep it lean with `tuios
+  config prune`. `--no-folding` keeps out what tuios writes itself
+  (`config.d/look.toml`, `themes/`, `glyphs/`). Looks and plugins download,
+  so they'd need a doctrine exception like yazi's. `tuios integration
+  install claude-code` edits Claude Code's settings, not ours: run it per
+  machine.
 - **More zsh plugins** (autosuggestions, syntax highlighting), in
   `zsh-antidote` only. One line in `.zsh_plugins.txt` each, but each needs
   its own "what does it earn?" and must pass the offline container tests.
