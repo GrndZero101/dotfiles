@@ -1,7 +1,7 @@
 #!/bin/sh
-# check.sh: validate the repo. Parses every tmux, zsh and git config, lints the
-# shell scripts and dry-runs stow for every package. Read-only: nothing is
-# installed or linked. Exits non-zero if anything fails.
+# check.sh: validate the repo. Parses every tmux, zsh, git and Ghostty config,
+# lints the shell scripts and dry-runs stow for every package. Read-only:
+# nothing is installed or linked. Exits non-zero if anything fails.
 set -eu
 cd "$(dirname "$0")"
 
@@ -49,6 +49,15 @@ if have git; then
   done
 else
   warn "git not installed; git config not checked"
+fi
+
+# Ghostty: it reports config errors only in its logs, so catch them here
+if have ghostty; then
+  for f in */.config/ghostty/config.ghostty; do
+    if ghostty +validate-config --config-file="$f" >/dev/null; then ok "$f"; else fail "$f"; fi
+  done
+else
+  warn "ghostty not installed; Ghostty config not checked"
 fi
 
 # Scripts: shellcheck picks sh or bash from each shebang

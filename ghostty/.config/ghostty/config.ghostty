@@ -1,0 +1,12 @@
+# ghostty: the Ghostty terminal with a Nerd Font, so the icons in tmux-full,
+# lazygit and yazi render instead of showing as boxes.
+#
+# Only what differs from Ghostty's defaults (ghostty +show-config --default
+# --docs lists them all). The same file serves Linux and macOS; macOS reads
+# this XDG path too. Reload with ctrl+shift+comma (cmd+shift+comma on
+# macOS). Comments must be on their own line: after a value, # is part of it.
+
+# A Nerd Font (v3). Without it installed Ghostty falls back to its own
+# default font, and only the icons break
+font-family = IosevkaTerm Nerd Font
+font-size = 14
