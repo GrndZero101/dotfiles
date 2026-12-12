@@ -29,7 +29,7 @@ main() {
   elif [ -d "$DOTFILES_DIR/.git" ] && [ -f "$DOTFILES_DIR/bootstrap.sh" ]; then
     say "updating $DOTFILES_DIR"
     git -C "$DOTFILES_DIR" pull -q --ff-only ||
-      say "warning: couldn't update (local changes?); using the existing checkout"
+      note "couldn't update (local changes?); using the existing checkout"
   else
     die "$DOTFILES_DIR exists but isn't a clone of this repo. Move it, or set DOTFILES_DIR."
   fi
@@ -37,9 +37,12 @@ main() {
   exec "$DOTFILES_DIR/bootstrap.sh" "$@"
 }
 
-say() { printf 'dotfiles: %s\n' "$*"; }
+# Colour on a tty unless NO_COLOR; plain Unicode: fresh boxes lack Nerd Fonts
+c() { if [ -t "$1" ] && [ -z "${NO_COLOR:-}" ]; then printf '\033[%sm%s\033[0m %s\n' "$2" "$3" "$4"; else printf '%s %s\n' "$3" "$4"; fi; }
+say() { c 1 36 dotfiles: "$*"; }
+note() { c 1 33 'dotfiles: ⚠' "$*"; }
 die() {
-  printf 'dotfiles: %s\n' "$*" >&2
+  c 2 '1;31' 'dotfiles: ✖' "$*" >&2
   exit 1
 }
 

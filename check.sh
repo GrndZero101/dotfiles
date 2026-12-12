@@ -6,12 +6,14 @@ set -eu
 cd "$(dirname "$0")"
 
 failed=0
-ok() { printf 'dotfiles: ok    %s\n' "$1"; }
+# Colour on a tty unless NO_COLOR; plain Unicode: fresh boxes lack Nerd Fonts
+c() { if [ -t "$1" ] && [ -z "${NO_COLOR:-}" ]; then printf '\033[%sm%s\033[0m %s\n' "$2" "$3" "$4"; else printf '%s %s\n' "$3" "$4"; fi; }
+ok() { c 1 32 'dotfiles: ✔ ok  ' "$1"; }
 fail() {
-  printf 'dotfiles: FAIL  %s\n' "$1" >&2
+  c 2 '1;31' 'dotfiles: ✖ FAIL' "$1" >&2
   failed=1
 }
-warn() { printf 'dotfiles: warn  %s\n' "$1" >&2; }
+warn() { c 2 33 'dotfiles: ⚠ warn' "$1" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # Packages are the top-level directories, except the test image and docs.
@@ -91,7 +93,7 @@ if [ -n "${XDG_CONFIG_HOME:-}" ] && [ "$XDG_CONFIG_HOME" != "$HOME/.config" ]; t
 fi
 
 if [ "$failed" -ne 0 ]; then
-  printf 'dotfiles: checks failed\n' >&2
+  c 2 '1;31' 'dotfiles: ✖' "checks failed" >&2
   exit 1
 fi
-printf 'dotfiles: all checks passed\n'
+c 1 '1;32' 'dotfiles: ✔' "all checks passed"
