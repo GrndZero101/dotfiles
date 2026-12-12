@@ -1,7 +1,7 @@
 #!/bin/sh
 # bootstrap.sh [package]...: stow packages into $HOME on this machine.
 # bootstrap.sh --pick: choose them with fzf instead.
-# bootstrap.sh --theme [name]: list tmux themes, or pick one for this machine.
+# bootstrap.sh --theme [name]: pick this machine's tmux theme (fzf without a name).
 # With no arguments it installs DEFAULT_PACKAGES. It checks dependencies,
 # refuses unsafe combinations, backs up conflicting files, then stows.
 # Naming another variant of an installed tool switches to it.
@@ -29,38 +29,55 @@ stowed() {
 
 # --theme writes this machine's tmux palette to ~/.config/tmux/theme.conf,
 # outside the repo, which the tpm variants read before their default. tmux
-# reads it only when it starts, so switching refuses while tmux runs
+# reads it only when it starts, so switching refuses while tmux runs. With
+# no name it picks in fzf, previewing each palette, or lists without fzf
+themefile() {
+  case $1 in
+    catppuccin-*) echo "$HOME/.config/tmux/plugins/tmux/themes/catppuccin_${1#catppuccin-}_tmux.conf" ;;
+    *) echo "$HOME/.config/tmux/themes/$1.conf" ;;
+  esac
+}
 if [ "${1:-}" = --theme ]; then
   [ $# -le 2 ] || die "--theme takes one name"
   conf="$HOME/.config/tmux/theme.conf"
   themes=$(for f in tmux-full/.config/tmux/themes/*.conf; do f=${f##*/} && printf '%s ' "${f%.conf}"; done)
   themes="${themes}catppuccin-mocha catppuccin-macchiato catppuccin-frappe catppuccin-latte"
-  if [ $# -eq 1 ]; then
-    now=$(sed -n 's/^# theme: //p' "$conf" 2>/dev/null || :)
+  now=$(sed -n 's/^# theme: //p' "$conf" 2>/dev/null || :)
+  busy=""
+  [ -z "${TMUX:-}" ] || busy="you're inside tmux, which keeps its colours until it restarts. Quit it (tmux kill-server), then rerun this from a plain terminal"
+  [ -n "$busy" ] || ! tmux has-session 2>/dev/null ||
+    busy="tmux is running and would keep its colours. Quit it (tmux kill-server), then rerun this"
+  if [ $# -eq 1 ] && { [ -n "$busy" ] || ! have fzf || [ ! -t 1 ]; }; then
     say "themes: $themes"
-    say "this machine: ${now:-dark2026 (the default)}. Pick one: ./bootstrap.sh --theme <name>"
+    say "this machine: ${now:-dark2026 (the default)}. Pick one: ./bootstrap.sh --theme [name]"
+    [ -z "$busy" ] || say "to switch: $busy"
     exit 0
   fi
-  case " $themes " in *" $2 "*) ;; *) die "unknown theme: $2. Choose from: $themes" ;; esac
-  [ -z "${TMUX:-}" ] ||
-    die "you're inside tmux, which keeps its colours until it restarts. Quit it (tmux kill-server), then rerun this from a plain terminal"
-  ! tmux has-session 2>/dev/null ||
-    die "tmux is running and would keep its colours. Quit it (tmux kill-server), then rerun this"
-  # Catppuccin's flavours come from its plugin, the rest from a tpm variant
-  case $2 in
-    catppuccin-*) file="$HOME/.config/tmux/plugins/tmux/themes/catppuccin_${2#catppuccin-}_tmux.conf" ;;
-    *) file="$HOME/.config/tmux/themes/$2.conf" ;;
-  esac
+  if [ $# -eq 2 ]; then
+    case " $themes " in *" $2 "*) ;; *) die "unknown theme: $2. Choose from: $themes" ;; esac
+    [ -z "$busy" ] || die "$busy"
+    pick=$2
+  else
+    # Swatches from the file's @thm_* lines; fzf's sh expands this later
+    # shellcheck disable=SC2016
+    preview='[ -f {2} ] || { echo "not installed: {2}"; exit; }
+      sed -n "s/^set -o*gq* @thm_\([a-z_0-9]*\) \"#\(..\)\(..\)\(..\)\"/\1 \2 \3 \4/p" {2} |
+        while read -r n r g b; do printf "\033[48;2;%d;%d;%dm      \033[0m %s\n" 0x$r 0x$g 0x$b "$n"; done'
+    pick=$(for t in $themes; do
+      if [ "$t" = "${now:-dark2026}" ]; then m=" ● this machine"; else m=""; fi
+      printf '%s%s\t%s\n' "$t" "$m" "$(themefile "$t")"
+    done | SHELL=/bin/sh fzf --reverse --prompt 'theme> ' --delimiter '\t' --with-nth 1 \
+      --header 'Enter: pick   Esc: cancel' --preview "$preview" | cut -d' ' -f1 | cut -f1)
+    [ -n "$pick" ] || { say "nothing picked; nothing changed" && exit 0; }
+  fi
+  file=$(themefile "$pick")
   [ -f "$file" ] || die "$file is missing: install a tpm tmux variant first (./bootstrap.sh tmux-full)"
-  say "writing $conf: $2"
+  say "writing $conf: $pick"
   mkdir -p "${conf%/*}"
-  printf '# theme: %s\n# Written by bootstrap.sh --theme, for this machine only.\nsource %s\n' "$2" "$file" >"$conf"
-  # The same theme in Ghostty, whose config is shared through the repo
-  case $2 in
-    dark2026) g="Dark 2026" ;;
-    tokyonight-*) g=${2#tokyonight-} g="TokyoNight $(echo "$g" | cut -c1 | tr '[:lower:]' '[:upper:]')${g#?}" ;;
-    *) g=${2#catppuccin-} g="Catppuccin $(echo "$g" | cut -c1 | tr '[:lower:]' '[:upper:]')${g#?}" ;;
-  esac
+  printf '# theme: %s\n# Written by bootstrap.sh --theme, for this machine only.\nsource %s\n' "$pick" "$file" >"$conf"
+  # Ghostty's name for the same theme (its config is shared, so not set here)
+  g=$(echo "$pick" | awk '{ sub(/^dark2026$/, "Dark 2026"); sub(/^tokyonight-/, "TokyoNight "); sub(/^catppuccin-/, "Catppuccin ")
+    n = index($0, " "); print substr($0, 1, n) toupper(substr($0, n + 1, 1)) substr($0, n + 2) }')
   say "done. Start tmux to see it. To match Ghostty: theme = $g"
   exit 0
 fi
