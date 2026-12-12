@@ -354,7 +354,8 @@ Built on the **Iron Boomer Doctrine**: complexity has to earn its place.
 
 1. Built-in beats plugin, plugin beats script, script beats framework.
 2. No abstraction before the second use.
-3. Plain tools used directly: `stow`, not a wrapper.
+3. Scripts for quality of life, never required: plain `stow` always
+   works without them.
 4. Fail loudly, not cleverly.
 5. Every package works on a vanilla box, even offline (the tpm variants'
    plugins and yazi's are the documented exceptions).

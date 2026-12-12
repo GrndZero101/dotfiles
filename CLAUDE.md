@@ -18,8 +18,11 @@ it?" If there's no good answer, it doesn't go in.
    Reach for the next level only when the one before it can't do the job.
 2. **No abstraction before the second use.** No profiles, no shared base
    files, no helpers until the same thing is repeated by hand.
-3. **Plain tools, used directly.** Day-to-day is `stow`, not a wrapper.
-   Scripts exist only for what stow can't do (bootstrap, validate).
+3. **Scripts for quality of life, never required.** A script earns its
+   place by making a real job faster, safer or nicer for whoever runs the
+   box (bootstrap, validate, pick a theme), not only by doing what stow
+   can't. Plain `stow` from the repo root must always still work without
+   any of them.
 4. **Comment the why, never the what.** Every non-obvious line says why
    it's there.
 5. **Deleting things is progress.**
