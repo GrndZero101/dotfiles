@@ -15,9 +15,9 @@ warn() { printf 'dotfiles: warn  %s\n' "$1" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # Packages are the top-level directories, except the test image and docs.
-# The ( before each pattern is for macOS: its sh, bash 3.2, ends the $( at an
-# unopened pattern )
-packages=$(for d in */; do case $d in (test/ | docs/) ;; (*) printf '%s ' "${d%/}" ;; esac; done)
+# No case in $( ): macOS sh, bash 3.2, ends it at a pattern's ), and shfmt
+# strips the ( that would guard it
+packages=$(for d in */; do [ "$d" = test/ ] || [ "$d" = docs/ ] || printf '%s ' "${d%/}"; done)
 
 # tmux: parse on a throwaway server that loads no config. These must be
 # separate tmux calls: chained with \; the exit status comes from the last

@@ -90,8 +90,8 @@ fi
 # Each package's "# <package>: ..." header comment is its description
 if [ "${1:-}" = --pick ]; then
   [ $# -eq 1 ] || die "--pick chooses the packages; don't name any"
-  # ( before each pattern: macOS sh, bash 3.2, ends the $( at an unopened )
-  all=$(for d in */; do case $d in test/ | docs/) ;; *) printf '%s ' "${d%/}" ;; esac done)
+  # No case in $( ): bash 3.2 (macOS sh) ends it early; shfmt drops the guard
+  all=$(for d in */; do [ "$d" = test/ ] || [ "$d" = docs/ ] || printf '%s ' "${d%/}"; done)
   { have fzf && [ -t 1 ]; } ||
     die "--pick needs fzf and a terminal. Name packages instead, ./bootstrap.sh <package>..., from: $all"
   # The preview is expanded later, by the sh that fzf runs it in
