@@ -10,3 +10,8 @@
 # default font, and only the icons break
 font-family = IosevkaTerm Nerd Font
 font-size = 14
+
+# Built into Ghostty (ghostty +list-themes), so nothing to download. VS
+# Code's 2026 defaults, to match the editor; follows the desktop's light
+# or dark setting
+theme = light:Light 2026,dark:Dark 2026
