@@ -1,7 +1,9 @@
 # dotfiles
 
-GNU Stow dotfiles for tmux and a basic zsh, on Linux and macOS, from one
-command on a fresh box.
+GNU Stow dotfiles for a terminal workstation on Linux and macOS: tmux with a
+themed status line, git, Ghostty, yazi, lazygit and Claude Code's status
+line, plus a basic zsh for fresh boxes and containers. One command sets up a
+fresh box; plain `stow` runs it day to day.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -54,19 +56,77 @@ The repo is cloned to `~/.config/dotfiles`. Override it with
 
 | Package | What it is | Requires | Safe on shell-config machines |
 |---|---|---|---|
-| [`tmux-full`](tmux-full) | **Default.** tmux with plugins (tpm): catppuccin theme in VS Code's Dark 2026 colours or a Tokyo Night style, sesh session picker and its sesh config, vim-aware pane navigation, git, cpu, ram, disk usage, disk and network throughput status, clock with time zone | tmux 3.8+; extras via Homebrew ([`Brewfile`](Brewfile)) | ✅ |
-| [`tmux-compact`](tmux-compact) | `tmux-full` with one number per throughput pill: total disk bytes, disk operations and network bytes per second (read plus write, down plus up), and the status line at the top | as `tmux-full` | ✅ |
-| [`tmux-quiet`](tmux-quiet) | `tmux-full` with only the cpu and ram pills, from one long-running job that starts no processes once it's running: nothing for endpoint protection to scan on corporate laptops | as `tmux-full`, without gitmux | ✅ |
-| [`tmux-raidboss`](tmux-raidboss) | `tmux-full` with everything lit up: a second status line of system and environment modules, and a title bar on every pane | as `tmux-full`; optional extras per module (below) | ✅ |
+| [`tmux-full`](tmux-full) | **Default.** tmux with plugins: themed status line, sesh picker, vim-aware panes, git and system pills | tmux 3.8+; extras via the [`Brewfile`](Brewfile) | ✅ |
+| [`tmux-compact`](tmux-compact) | `tmux-full` with one total per throughput pill, status line on top | as `tmux-full` | ✅ |
+| [`tmux-quiet`](tmux-quiet) | `tmux-full` with only cpu and ram, for laptops with endpoint protection | as `tmux-full`, without gitmux | ✅ |
+| [`tmux-raidboss`](tmux-raidboss) | `tmux-full` with everything lit: a second HUD line and pane title bars | as `tmux-full`; extras per module | ✅ |
 | [`tmux-minimal`](tmux-minimal) | Pure tmux, no plugins, same muscle memory | tmux 3.2+ | ✅ |
-| [`brew`](brew) | A generic Brewfile at `~/.config/homebrew/Brewfile`: what shell-config's profiles use, plus classic Unix CLI tools. Install with `brew bundle --file ~/.config/homebrew/Brewfile` | Homebrew | ✅ |
-| [`git`](git) | `~/.config/git/config` for every repo: new repos on `main`, delta as the pager with catppuccin-mocha (plain `less` without delta), zdiff3 conflict markers, rerere to reapply resolved conflicts, rebases that autosquash fixups, autostash and update stacked branches, pull that only fast-forwards, the diff in the commit editor, moved lines coloured, pruning on fetch, upstream and tags set on push, typo prompts, `git lg`/`lg1`/`lg2`/`lg3` branch graphs, `git pushf` (force with lease), `git dft`/`dshow`/`dlog` for difftastic's syntax-aware diffs when you want them, and a global ignore list (`.DS_Store`, Claude Code's local settings). No identity or credentials: those stay in `~/.gitconfig`, which wins over this file line by line, so one machine can override any setting there. Every setting explained: [docs/git-settings.md](docs/git-settings.md) | the latest git; delta and difftastic optional (all in the [`Brewfile`](Brewfile)) | ✅ |
-| [`lazygit`](lazygit) | The lazygit terminal UI: catppuccin-mocha theme, Nerd Font icons, and diffs through delta (in the `git` package's catppuccin theme when that's stowed; git's plain diff without delta). macOS needs a one-time link (below) | lazygit; a Nerd Font (v3) in the terminal; delta optional (all but the font in the [`Brewfile`](Brewfile)) | ✅ |
-| [`ghostty`](ghostty) | The Ghostty terminal with a Nerd Font, so the icons in `tmux-full`, lazygit and yazi render | Ghostty (from your distro or [ghostty.org](https://ghostty.org) on Linux, `brew install --cask ghostty` on macOS); the font itself, IosevkaTerm Nerd Font, or Ghostty's default font with broken icons | ✅ |
-| [`yazi`](yazi) | The Yazi file manager: catppuccin-mocha flavor, git status signs, a full border, the starship prompt in the header, <kbd>l</kbd> enters or opens, <kbd>f</kbd> jumps to a character. Also native Windows, linked by hand (below) | yazi; its plugins and flavor come from `ya pkg install` (online), which `bootstrap.sh` runs whenever yazi is stowed, re-runs included. Without them Yazi still starts, plain, but its task list fills with failed `git` fetches | ✅ |
-| [`claude`](claude) | Claude Code's status line: the session's path, relative to `$TBOSS_SHARES` when it's under it or else to `~`, and its git branch with commits ahead/behind upstream (`↑1↓2`) and markers for conflicts, staged, unstaged and untracked changes and stashes (`!+*?≡`). Needs one line in `~/.claude/settings.json` (below) | Claude Code; git optional (without it, the path alone) | ✅ |
-| [`zsh-minimal`](zsh-minimal) | `~/.zshrc` for fresh boxes: history, completion menu, vi mode. No plugins, no downloads | zsh | ❌ fresh boxes and containers only |
-| [`zsh-antidote`](zsh-antidote) | `zsh-minimal` plus zsh-vi-mode and fzf, installed by antidote on first start; works offline | zsh, git; curl or wget for fzf | ❌ fresh boxes and containers only |
+| [`brew`](brew) | A generic Brewfile for shell-config's profiles and classic Unix tools | Homebrew | ✅ |
+| [`git`](git) | Git defaults for every repo: delta, zdiff3, rerere, fast-forward pulls, branch graphs, difftastic aliases | the latest git; delta, difftastic optional | ✅ |
+| [`lazygit`](lazygit) | lazygit with catppuccin, Nerd Font icons and diffs through delta | lazygit, a Nerd Font; delta optional | ✅ |
+| [`ghostty`](ghostty) | Ghostty with a Nerd Font and the 2026 themes, following the desktop's light or dark | Ghostty; IosevkaTerm Nerd Font | ✅ |
+| [`yazi`](yazi) | The Yazi file manager: catppuccin, git signs, starship header; also native Windows | yazi; plugins from `ya pkg install` | ✅ |
+| [`claude`](claude) | Claude Code's status line: the path, git branch and repo state | Claude Code; git optional | ✅ |
+| [`zsh-minimal`](zsh-minimal) | `~/.zshrc` for fresh boxes: history, completion menu, vi mode; no plugins | zsh | ❌ fresh boxes and containers only |
+| [`zsh-antidote`](zsh-antidote) | `zsh-minimal` plus zsh-vi-mode and fzf, by antidote; works offline | zsh, git; curl or wget for fzf | ❌ fresh boxes and containers only |
+
+<details>
+<summary><b>Everything each package sets up</b></summary>
+
+- **`tmux-full`**: tmux with plugins (tpm): catppuccin's layout in VS Code's
+  Dark 2026 colours or another theme (below), the sesh session picker and
+  its sesh config, vim-aware pane navigation, and pills for git, cpu, ram,
+  disk usage, disk and network throughput, and a clock with its time zone.
+- **`tmux-compact`**: one number per throughput pill: total disk bytes,
+  disk operations and network bytes per second (read plus write, down plus
+  up), and the status line at the top.
+- **`tmux-quiet`**: only the cpu and ram pills, from one long-running job
+  that starts no processes once it's running: nothing for endpoint
+  protection to scan on corporate laptops.
+- **`tmux-raidboss`**: a second status line of system and environment
+  modules, and a title bar on every pane. What each module needs is below.
+- **`brew`**: a generic Brewfile at `~/.config/homebrew/Brewfile`: what
+  shell-config's profiles use, plus classic Unix CLI tools. Install it with
+  `brew bundle --file ~/.config/homebrew/Brewfile`.
+- **`git`**: `~/.config/git/config` for every repo: new repos on `main`,
+  delta as the pager with catppuccin-mocha (plain `less` without delta),
+  zdiff3 conflict markers, rerere to reapply resolved conflicts, rebases
+  that autosquash fixups, autostash and update stacked branches, pull that
+  only fast-forwards, the diff in the commit editor, moved lines coloured,
+  pruning on fetch, upstream and tags set on push, typo prompts,
+  `git lg`/`lg1`/`lg2`/`lg3` branch graphs, `git pushf` (force with lease),
+  `git dft`/`dshow`/`dlog` for difftastic's syntax-aware diffs when you
+  want them, and a global ignore list (`.DS_Store`, Claude Code's local
+  settings). No identity or credentials: those stay in `~/.gitconfig`,
+  which wins over this file line by line, so one machine can override any
+  setting there. Every setting explained:
+  [docs/git-settings.md](docs/git-settings.md). It needs the latest git,
+  from Homebrew: a distro git dies on values it doesn't know.
+- **`lazygit`**: catppuccin-mocha, Nerd Font icons, and diffs through delta
+  (in the `git` package's catppuccin theme when that's stowed; git's plain
+  diff without delta). macOS needs a one-time link (below).
+- **`ghostty`**: IosevkaTerm Nerd Font, so the icons in `tmux-full`,
+  lazygit and yazi render (Ghostty's default font shows them as boxes), and
+  VS Code's Light and Dark 2026 themes, switching with the desktop. Ghostty
+  comes from your distro or [ghostty.org](https://ghostty.org) on Linux,
+  `brew install --cask ghostty` on macOS.
+- **`yazi`**: catppuccin-mocha flavor, git status signs, a full border, the
+  starship prompt in the header, <kbd>l</kbd> enters or opens,
+  <kbd>f</kbd> jumps to a character. Its plugins and flavor come from
+  `ya pkg install` (online), which `bootstrap.sh` runs whenever yazi is
+  stowed, re-runs included. Without them Yazi still starts, plain, but its
+  task list fills with failed `git` fetches. Native Windows links it by
+  hand (below).
+- **`claude`**: the session's path, relative to `$TBOSS_SHARES` when it's
+  under it or else to `~`, and its git branch with commits ahead/behind
+  upstream (`↑1↓2`) and markers for conflicts, staged, unstaged and
+  untracked changes and stashes (`!+*?≡`); without git, the path alone. It
+  needs one line in `~/.claude/settings.json` (below).
+- **`zsh-minimal`** and **`zsh-antidote`**: for fresh boxes and containers
+  only, never a shell-config machine (see Coexisting with shell-config).
+  `zsh-antidote` installs its plugins on first start.
+
+</details>
 
 Variants of the same tool are alternatives: install exactly one.
 
@@ -149,7 +209,7 @@ Day to day it's plain `stow`, run from the repo root (it reads `.stowrc`):
 | Re-link after adding files | `stow -R tmux-full` |
 | Dry run | `stow -n -v tmux-full` |
 | Switch tmux variant | `tmux kill-server && stow -D tmux-full && stow tmux-raidboss`, then start tmux; the first time, press <kbd>C-Space</kbd> <kbd>I</kbd> to install its plugins |
-| Switch tmux theme | `tmux kill-server && ./theme.sh tokyonight-storm`, then start tmux. `./theme.sh` alone picks in fzf, with each theme's colours in a preview (without fzf it lists them and this machine's pick) |
+| Switch tmux theme | `tmux kill-server && ./theme.sh`, then start tmux (tmux themes, below) |
 | Switch zsh variant | `stow -D zsh-minimal && stow zsh-antidote`, then start a new shell |
 | Install `git` | `touch ~/.gitconfig && stow git`. Without a `~/.gitconfig`, `git config --global` writes your name and email into the repo through the link (`bootstrap.sh` creates the empty file for you) |
 | Validate the repo | `./check.sh` |
@@ -162,15 +222,43 @@ stows the new one and installs its plugins. `./bootstrap.sh --pick` chooses
 the packages in fzf (<kbd>Tab</kbd> to pick more than one), with each one's
 description and files in a preview, then prints the command it runs.
 
-The tpm variants default to `dark2026`, VS Code's Dark 2026 colours on
-catppuccin's layout. `./theme.sh <name>` picks another for this machine, or
-`./theme.sh` alone chooses in fzf, previewing each palette:
-`tokyonight-night`, `-storm`, `-moon` or `-day`, or catppuccin's own
-`catppuccin-mocha`, `-macchiato`, `-frappe` or `-latte`. It writes
-`~/.config/tmux/theme.conf`, outside the repo, so machines can differ and
-the repo stays clean, and prints the matching Ghostty `theme =`. tmux reads
-it only when it starts, so `theme.sh` refuses inside tmux or while tmux is
-running. `tmux-minimal` has no palette: it uses the terminal's colours.
+### Scripts
+
+None is required: plain `stow` does everything day to day. They make the
+jobs around it faster and safer, and each one stops, with the reason in red,
+rather than half-doing something.
+
+| Script | What it does | When to run it |
+|---|---|---|
+| [`install.sh`](install.sh) | Clones or updates the repo, then hands over to `bootstrap.sh` | The quick-start one-liner, on a fresh box or to update |
+| [`bootstrap.sh`](bootstrap.sh) | Checks what's needed, backs up conflicting files, stows packages, switches variants, installs plugins; `--pick` chooses in fzf | Installing or switching packages |
+| [`theme.sh`](theme.sh) | Picks this machine's tmux theme, in fzf or by name | Changing the colours, with tmux stopped |
+| [`check.sh`](check.sh) | Parses every config, lints the scripts, dry-runs stow; read-only | Before a commit (the commit hook runs it) |
+
+### tmux themes
+
+The tpm variants draw catppuccin's status line in one of these palettes:
+
+| Theme | What it is | Ghostty's match |
+|---|---|---|
+| `dark2026` | **Default.** VS Code's Dark 2026 | `Dark 2026` |
+| `tokyonight-night` | Tokyo Night, the darkest | `TokyoNight Night` |
+| `tokyonight-storm` | Tokyo Night, on slate blue | `TokyoNight Storm` |
+| `tokyonight-moon` | Tokyo Night, softer | `TokyoNight Moon` |
+| `tokyonight-day` | Tokyo Night, light | `TokyoNight Day` |
+| `catppuccin-mocha`, `-macchiato`, `-frappe`, `-latte` | catppuccin's own flavours; latte is light | `Catppuccin Mocha` and so on |
+
+```sh
+tmux kill-server
+./theme.sh                    # choose in fzf, previewing each palette
+./theme.sh tokyonight-storm   # or by name
+```
+
+It writes `~/.config/tmux/theme.conf`, outside the repo, so machines can
+differ and the repo stays clean, and prints the Ghostty `theme =` to match.
+tmux reads it only when it starts, so `theme.sh` refuses inside tmux or
+while tmux is running. `tmux-minimal` has no palette: it uses the
+terminal's colours.
 
 > [!TIP]
 > Try `tmux-minimal` without installing it. `-L` starts a separate tmux
