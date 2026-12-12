@@ -54,7 +54,7 @@ The repo is cloned to `~/.config/dotfiles`. Override it with
 
 | Package | What it is | Requires | Safe on shell-config machines |
 |---|---|---|---|
-| [`tmux-full`](tmux-full) | **Default.** tmux with plugins (tpm): catppuccin theme, sesh session picker and its sesh config, vim-aware pane navigation, git, cpu, ram, disk usage, disk and network throughput status, clock with time zone | tmux 3.8+; extras via Homebrew ([`Brewfile`](Brewfile)) | ✅ |
+| [`tmux-full`](tmux-full) | **Default.** tmux with plugins (tpm): catppuccin theme in VS Code's Dark 2026 colours or a Tokyo Night style, sesh session picker and its sesh config, vim-aware pane navigation, git, cpu, ram, disk usage, disk and network throughput status, clock with time zone | tmux 3.8+; extras via Homebrew ([`Brewfile`](Brewfile)) | ✅ |
 | [`tmux-compact`](tmux-compact) | `tmux-full` with one number per throughput pill: total disk bytes, disk operations and network bytes per second (read plus write, down plus up), and the status line at the top | as `tmux-full` | ✅ |
 | [`tmux-quiet`](tmux-quiet) | `tmux-full` with only the cpu and ram pills, from one long-running job that starts no processes once it's running: nothing for endpoint protection to scan on corporate laptops | as `tmux-full`, without gitmux | ✅ |
 | [`tmux-raidboss`](tmux-raidboss) | `tmux-full` with everything lit up: a second status line of system and environment modules, and a title bar on every pane | as `tmux-full`; optional extras per module (below) | ✅ |
@@ -149,6 +149,7 @@ Day to day it's plain `stow`, run from the repo root (it reads `.stowrc`):
 | Re-link after adding files | `stow -R tmux-full` |
 | Dry run | `stow -n -v tmux-full` |
 | Switch tmux variant | `tmux kill-server && stow -D tmux-full && stow tmux-raidboss`, then start tmux; the first time, press <kbd>C-Space</kbd> <kbd>I</kbd> to install its plugins |
+| Switch tmux theme | In your variant's `tmux.conf`, point the `source ~/.config/tmux/themes/…` line at another file: `dark2026` (VS Code's Dark 2026, the default) or `tokyonight-night`, `-storm`, `-moon` or `-day`. Comment it out for catppuccin's own `@catppuccin_flavor`. Then `tmux kill-server` and start tmux: a reload keeps colours catppuccin built from the old palette. Match Ghostty with `theme = Dark 2026` or `theme = TokyoNight Storm` |
 | Switch zsh variant | `stow -D zsh-minimal && stow zsh-antidote`, then start a new shell |
 | Install `git` | `touch ~/.gitconfig && stow git`. Without a `~/.gitconfig`, `git config --global` writes your name and email into the repo through the link (`bootstrap.sh` creates the empty file for you) |
 | Validate the repo | `./check.sh` |

@@ -9,8 +9,9 @@
 # exits quietly.
 
 # Catppuccin colours, read from the catppuccin tmux plugin's @thm_* palette so
-# the picker follows @catppuccin_flavor. The role -> colour mapping is the
-# official catppuccin/fzf theme; the fallbacks are its Mocha values.
+# the picker follows @catppuccin_flavor or the theme from themes/. The role ->
+# colour mapping is the official catppuccin/fzf theme; the fallbacks are its
+# Mocha values.
 IFS=' ' read -r bg fg surface0 surface1 overlay0 rosewater red mauve lavender < <(
   tmux display -p '#{@thm_bg} #{@thm_fg} #{@thm_surface_0} #{@thm_surface_1} #{@thm_overlay_0} #{@thm_rosewater} #{@thm_red} #{@thm_mauve} #{@thm_lavender}'
 )

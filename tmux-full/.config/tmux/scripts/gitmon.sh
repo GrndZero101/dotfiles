@@ -10,6 +10,8 @@
 #     batched over [seconds] (default 5), so a build churning files costs
 #     at most one gitmux a batch. Without fswatch it's once a minute.
 # Each refresh runs gitmux once (about 5 processes, its git calls).
+# ~/.gitmux.conf names its colours @thm_red and so on; a subscription to
+# the palette swaps them for the theme's, and refreshes when it changes.
 # tmux keeps a #() job per client, so a second copy waits on standby and
 # takes over if the first one's client goes. tmux stops the job with
 # SIGTERM; the control client, awk and the fswatches go with it.
@@ -91,12 +93,13 @@ function unwatch(r) {
 # gitmux once for a repo, then @gitmux for each session showing it, if
 # it changed. GIT_OPTIONAL_LOCKS=0 stops git status rewriting .git/index,
 # which fswatch would report, which would refresh again, forever
-function refresh(r, cmd, out, line, s) {
+function refresh(r, cmd, out, line, s, k) {
   out = ""
   if (r != "") {
     cmd = "GIT_OPTIONAL_LOCKS=0 gitmux -cfg \"$HOME/.gitmux.conf\" " q(r)
     while ((cmd | getline line) > 0) out = out line
     close(cmd)
+    for (k in thm) gsub("@thm_" k, thm[k], out)
   }
   for (s in repo) if (repo[s] == r && !(s in shown && shown[s] == out)) {
     print "set -t " q(s) " @gitmux " q(out); shown[s] = out
@@ -107,6 +110,10 @@ BEGIN {
   # Per attached client (not this one): session id, pane path and
   # command, tab-separated, records ended by \036
   print "refresh-client -B " q("gitmon::#{L:#{?client_control_mode,,#{S:#{?#{==:#{session_name},#{client_session}},#{session_id}\t#{pane_current_path}\t#{pane_current_command}\036,}}}}")
+  # The palette colours ~/.gitmux.conf uses, by name
+  nt = split("fg red sky yellow green peach mauve", tn, " ")
+  fmt = ""; for (i = 1; i <= nt; i++) fmt = fmt " #{@thm_" tn[i] "}"
+  print "refresh-client -B " q("gitmon_thm::" substr(fmt, 2))
   # Without fswatch, a clock: tmux checks subscriptions every second, and
   # this one changes every minute. (A bare % would start a tmux directive.)
   if (fswatch == "") print "set -g @gitmon_clock " q("%M") "\nrefresh-client -B " q("gitmon_clock::#{T:@gitmon_clock}")
@@ -126,6 +133,11 @@ BEGIN {
   for (r in need) watch(r)
   for (r in stale) refresh(r)
   delete stale; next
+}
+/^%subscription-changed gitmon_thm / {
+  split(substr($0, index($0, " : ") + 3), v, " ")
+  for (i = 1; i <= nt; i++) thm[tn[i]] = v[i]
+  for (r in need) refresh(r); next
 }
 /^%subscription-changed gitmon_clock / { for (r in need) refresh(r); next }
 # fswatch: changed paths, then a marker when the batch ends
