@@ -151,9 +151,8 @@ work **alongside** it and never compete.
   `test:`), scoped by package where it helps: `feat(tmux-minimal): …`.
 - **Scripts:** POSIX `sh`, `set -eu`, about 100 lines each; one that
   needs more for real functionality may grow to 250, no further
-  (`bootstrap.sh` is at 250 with variant switching and the package and
-  theme pickers, `sysmon.sh` about 175 with its awk program, `gitmon.sh`
-  about 150),
+  (`bootstrap.sh` is about 195 with variant switching and the fzf picker,
+  `sysmon.sh` about 175 with its awk program, `gitmon.sh` about 150),
   shellcheck clean (`install.sh` with `--shell=sh`), formatted with
   `shfmt --indent=2 --case-indent`. Output is prefixed `dotfiles: `;
   progress to stdout, errors to stderr. Exit 0 means done; non-zero means

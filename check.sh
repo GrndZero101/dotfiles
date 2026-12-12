@@ -74,6 +74,10 @@ fi
 
 # Stow: dry-run each package on its own (variants conflict by design) into
 # an empty directory, so the result depends on the repo, not this machine.
+# Each root script carries its own copy of the colour helper (install.sh
+# runs before the repo exists, so they can't share one): keep them identical
+if [ "$(grep -h '^c() {' ./*.sh | sort -u | wc -l)" -eq 1 ]; then ok "colour helper, same in every script"; else fail "colour helper differs between: $(grep -l '^c() {' ./*.sh | tr '\n' ' ')"; fi
+
 # stow -n always prints a "simulation mode" warning, so show output only on
 # failure
 target=$(mktemp -d)

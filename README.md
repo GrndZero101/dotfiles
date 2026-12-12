@@ -149,7 +149,7 @@ Day to day it's plain `stow`, run from the repo root (it reads `.stowrc`):
 | Re-link after adding files | `stow -R tmux-full` |
 | Dry run | `stow -n -v tmux-full` |
 | Switch tmux variant | `tmux kill-server && stow -D tmux-full && stow tmux-raidboss`, then start tmux; the first time, press <kbd>C-Space</kbd> <kbd>I</kbd> to install its plugins |
-| Switch tmux theme | `tmux kill-server && ./bootstrap.sh --theme tokyonight-storm`, then start tmux. `--theme` alone picks in fzf, with each theme's colours in a preview (without fzf it lists them and this machine's pick) |
+| Switch tmux theme | `tmux kill-server && ./theme.sh tokyonight-storm`, then start tmux. `./theme.sh` alone picks in fzf, with each theme's colours in a preview (without fzf it lists them and this machine's pick) |
 | Switch zsh variant | `stow -D zsh-minimal && stow zsh-antidote`, then start a new shell |
 | Install `git` | `touch ~/.gitconfig && stow git`. Without a `~/.gitconfig`, `git config --global` writes your name and email into the repo through the link (`bootstrap.sh` creates the empty file for you) |
 | Validate the repo | `./check.sh` |
@@ -163,12 +163,13 @@ the packages in fzf (<kbd>Tab</kbd> to pick more than one), with each one's
 description and files in a preview, then prints the command it runs.
 
 The tpm variants default to `dark2026`, VS Code's Dark 2026 colours on
-catppuccin's layout. `./bootstrap.sh --theme <name>` picks another for this
-machine, or `./bootstrap.sh --theme` alone to choose in fzf: `tokyonight-night`, `-storm`, `-moon` or `-day`, or catppuccin's own
+catppuccin's layout. `./theme.sh <name>` picks another for this machine, or
+`./theme.sh` alone chooses in fzf, previewing each palette:
+`tokyonight-night`, `-storm`, `-moon` or `-day`, or catppuccin's own
 `catppuccin-mocha`, `-macchiato`, `-frappe` or `-latte`. It writes
 `~/.config/tmux/theme.conf`, outside the repo, so machines can differ and
 the repo stays clean, and prints the matching Ghostty `theme =`. tmux reads
-it only when it starts, so `--theme` refuses inside tmux or while tmux is
+it only when it starts, so `theme.sh` refuses inside tmux or while tmux is
 running. `tmux-minimal` has no palette: it uses the terminal's colours.
 
 > [!TIP]
