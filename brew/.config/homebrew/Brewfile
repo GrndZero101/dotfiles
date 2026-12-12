@@ -45,6 +45,7 @@ brew "mtr"
 
 # Git and editing
 brew "git-delta"
+brew "difftastic" # structural diffs: git dft in the git package
 brew "gh"
 brew "neovim"
 brew "lazygit"

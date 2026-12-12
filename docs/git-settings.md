@@ -33,6 +33,7 @@ a setting comes from: `git config --show-origin --get-regexp '^pull\.'`.
 | `push.followTags` | annotated tags reachable from what you push go up with it | `git config --global push.followTags false` |
 | `branch.sort`, `tag.sort` | `git branch` lists the most recent first; `git tag` puts v1.10 after v1.9 | `git config --global branch.sort refname` |
 | `help.autoCorrect = prompt` | a mistyped command asks whether to run the one git thinks you meant | `git config --global help.autoCorrect show` |
+| [`ignore`](../git/.config/git/ignore) | `.DS_Store` and Claude Code's `.claude/settings.local.json` never show as untracked, in any repo | add `!.DS_Store` to that repo's `.gitignore`, or point `core.excludesFile` elsewhere in `~/.gitconfig` |
 
 ## Everyday tasks
 
@@ -41,6 +42,7 @@ a setting comes from: `git config --show-origin --get-regexp '^pull\.'`.
 | History as a graph, every branch | `git lg` (one line a commit), `git lg2` (with dates), `git lg3` (with emails) |
 | Fix an older commit | `git commit --fixup=<commit>`, then `git rebase -i <commit>~`: the fix is already in place, so save and quit |
 | Push after a rebase | `git pushf`: a force push that refuses if the remote has commits you haven't fetched and looked at |
+| A diff that's mostly reformatting | `git dft` (like `git diff`), `git dshow [<commit>]`, `git dlog`: difftastic compares the syntax, so only real changes show. Needs `difft`; delta stays the default view |
 | Branch has diverged on pull | `git pull --rebase`, or `git merge @{u}` |
 | Redo a conflict rerere resolved wrongly | `git rerere forget <path>`, then `git checkout -m <path>` to bring the markers back |
 | Rebase a stack of branches | check out the top one and rebase it; the branches under it follow (`rebase.updateRefs`) |

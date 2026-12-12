@@ -6,6 +6,7 @@ brew "tmux"   # 3.8+: tmux-full uses command-prompt -P
 brew "stow"
 brew "git"    # latest: the git package's settings assume it (zdiff3)
 brew "git-delta" # the git package's pager; plain less without it
+brew "difftastic" # git dft, dshow and dlog in the git package
 brew "lazygit" # the lazygit package
 brew "sesh"   # session manager behind the prefix + T picker
 brew "fzf"    # the picker's UI

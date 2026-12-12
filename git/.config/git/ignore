@@ -1,0 +1,7 @@
+# Ignored in every repo, so no project needs these in its own .gitignore.
+# git reads this path by default (core.excludesFile unset); a machine that
+# sets core.excludesFile in ~/.gitconfig uses its own file instead
+# macOS Finder's folder metadata
+.DS_Store
+# Claude Code's per-user settings, never meant for a shared repo
+**/.claude/settings.local.json
