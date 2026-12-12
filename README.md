@@ -149,7 +149,7 @@ Day to day it's plain `stow`, run from the repo root (it reads `.stowrc`):
 | Re-link after adding files | `stow -R tmux-full` |
 | Dry run | `stow -n -v tmux-full` |
 | Switch tmux variant | `tmux kill-server && stow -D tmux-full && stow tmux-raidboss`, then start tmux; the first time, press <kbd>C-Space</kbd> <kbd>I</kbd> to install its plugins |
-| Switch tmux theme | In your variant's `tmux.conf`, point the `source ~/.config/tmux/themes/…` line at another file: `dark2026` (VS Code's Dark 2026, the default) or `tokyonight-night`, `-storm`, `-moon` or `-day`. Comment it out for catppuccin's own `@catppuccin_flavor`. Then `tmux kill-server` and start tmux: a reload keeps colours catppuccin built from the old palette. Match Ghostty with `theme = Dark 2026` or `theme = TokyoNight Storm` |
+| Switch tmux theme | `tmux kill-server && ./bootstrap.sh --theme tokyonight-storm`, then start tmux. `--theme` alone lists the themes and this machine's pick |
 | Switch zsh variant | `stow -D zsh-minimal && stow zsh-antidote`, then start a new shell |
 | Install `git` | `touch ~/.gitconfig && stow git`. Without a `~/.gitconfig`, `git config --global` writes your name and email into the repo through the link (`bootstrap.sh` creates the empty file for you) |
 | Validate the repo | `./check.sh` |
@@ -161,6 +161,15 @@ the old config's settings, so tmux must restart), unstows the old variant,
 stows the new one and installs its plugins. `./bootstrap.sh --pick` chooses
 the packages in fzf (<kbd>Tab</kbd> to pick more than one), with each one's
 description and files in a preview, then prints the command it runs.
+
+The tpm variants default to `dark2026`, VS Code's Dark 2026 colours on
+catppuccin's layout. `./bootstrap.sh --theme <name>` picks another for this
+machine: `tokyonight-night`, `-storm`, `-moon` or `-day`, or catppuccin's own
+`catppuccin-mocha`, `-macchiato`, `-frappe` or `-latte`. It writes
+`~/.config/tmux/theme.conf`, outside the repo, so machines can differ and
+the repo stays clean, and prints the matching Ghostty `theme =`. tmux reads
+it only when it starts, so `--theme` refuses inside tmux or while tmux is
+running. `tmux-minimal` has no palette: it uses the terminal's colours.
 
 > [!TIP]
 > Try `tmux-minimal` without installing it. `-L` starts a separate tmux
