@@ -7,6 +7,9 @@
 [global]
 # The README uses GitHub alerts (> [!TIP]) and <details>
 flavor = "gfm"
+# The taskplan skill, as `tp init --claude` writes it: rewrapping it here
+# would be undone by the next init
+exclude = [".claude/skills/"]
 
 [MD013]
 # The quick-start one-liners are long URLs that can't wrap; prose still does

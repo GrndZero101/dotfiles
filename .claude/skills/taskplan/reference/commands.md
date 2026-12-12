@@ -1,0 +1,29 @@
+# Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `tp show ID` | one task in full, with notes and the last verify result |
+| `tp show ID --blind` | only what the task asks for; what a verifier reads, so it judges the work, not the builder's notes |
+| `tp brief ID` | the task with the doc section each ref names, its linked docs and done dependencies |
+| `tp list --ready` | a row per open task (`id`, `title`, `kind`, `status`, `parent`, `priority`); `--status` and `--all` for closed ones, `--full-rows` for task objects |
+| `tp add "Title" --verify "CMD" --accept "..." --parent M-0001 --dep T-0003` | add a task (`--inbox` in place of `--parent` files it under the Inbox; `--park` adds it parked) |
+| `tp park ID --reason "..."` / `tp unpark ID` | set a task aside off the critical path / bring it back (see reference/reconcile.md) |
+| `tp edit ID --parent M-0002` | move a task to another milestone, keeping its id and history |
+| `tp check` | dangling dependencies, cycles, schema errors |
+| `tp reconcile` | the worksheet of open orphans and milestones; `--apply FILE --commit-plan` moves them (see reference/reconcile.md) |
+| `tp renumber ID` | give a task the next free id when two clones used one (see reference/git.md) |
+| `tp export plan -o PLAN.md` | regenerate the human-readable plan |
+| `tp log --task ID` | audit trail |
+| `tp stats --by actor` | per-group measures of closed tasks: time, rounds, failed sign-offs, meta sums |
+| `tp run show R-ID` | what a run did, and what waits for a person; `tp export run` writes it as a page |
+| `tp questions --open` | questions still waiting for the owner |
+| `tp decisions` | decisions waiting on the owner, blocking first; `--all` adds settled and delegated ones (see reference/owner.md) |
+| `tp status` | counts, what is `doing`, what is next, what is blocked |
+| `tp status --all-projects` | one row per registered project, with its percent done, and a total; `--group G` narrows it, `--sort done --desc` puts the furthest along first |
+| `tp tree` | the project's percent done, every milestone's health, and each task's state and who holds it; `--all-projects` gives every project's open milestones, a line each |
+| `tp mine` | what waits on the owner, actionable first, ranked by what it frees |
+| `tp unlock ID` | what stands between a task or milestone and done, across projects |
+| `tp open ID --terminal --print` | the command that would open a terminal (or `--claude`, `--browser`) on a task; `tp ui` is the owner's screen |
+| `tp --full CMD` | whole task objects, as 0.9.0 printed them, for a script that reads a field the lean output drops; `TP_FULL=1` does the same |
+
+`tp` treats a `TP_*` variable set to the empty string as unset.

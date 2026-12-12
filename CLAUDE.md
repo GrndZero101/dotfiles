@@ -2,10 +2,11 @@
 
 GNU Stow dotfiles for Linux and macOS: config for command-line **tools**
 (tmux, sesh, …) plus two deliberately basic **zsh** configs for fresh boxes
-and containers. Open and parked work lives in `TODO.md`. Decisions live
-where they apply: this file for the rules, the README's Design section for
-readers, and the why next to each line in the configs and scripts. The
-build history (`PLAN.md`, retired 2026-10-17) is in git.
+and containers. Open and parked work lives in taskplan's `.plan/` (`tp
+tree`; Task tracking below). Decisions live where they apply: this file
+for the rules, the README's Design section for readers, and the why next
+to each line in the configs and scripts. The build history (`PLAN.md`,
+retired 2026-10-17, and `TODO.md`, retired 2026-12-13) is in git.
 
 ## The Iron Boomer Doctrine
 
@@ -174,4 +175,30 @@ work **alongside** it and never compete.
   the message is Conventional Commits. It uses prek's `repo: builtin`, so
   plain `pre-commit` can't run it.
 - **Not yet:** CHANGELOG, release tags, CONTRIBUTING, SECURITY,
-  `.editorconfig`, CI (parked in `TODO.md`). Each needs a real reason first.
+  `.editorconfig`, CI (parked in `.plan/`). Each needs a real reason first.
+
+<!-- `tp init --claude` writes this block at its own line length -->
+<!-- rumdl-disable MD013 -->
+<!-- taskplan:begin -->
+## Task tracking
+
+This repo tracks work with `tp` (see the taskplan skill). Never keep plans only in context.
+
+- Start of session / after compaction: resume the `doing` task the session brief (or `tp status`)
+  names; with none, `tp next --start --brief` claims the next task and prints its brief.
+- Work one task at a time: implement (`tp note ID "..."` for decisions and dead ends) →
+  `tp verify ID` until it passes → commit with `tp trailer ID` in the message →
+  `tp done ID --fold-plan` (`--commit-head --commit-plan` once the commit is pushed) → go on from
+  `next` in its output.
+- If stuck after 2 attempts: `tp block ID --reason "..."` and move to `tp next --start --brief`.
+- A checkpoint (`C-...`) is the owner's to approve. When one awaits approval, say so and stop.
+- Mark a task only the owner can do `--owner human`; `tp next` never hands it out. Write it
+  (and any checkpoint) as a person's task: numbered steps with copy-paste commands, checked
+  against current docs; see the skill's reference/owner.md.
+- `tp tree` shows where each milestone stands; `tp mine` what waits on the owner. A focused
+  milestone is what the owner wants finished: suggest its work first.
+- `tp ui` is the owner's screen, not yours; point them to it for what waits on them.
+- Never stop to ask the owner: record questions with `tp ask ID "..."` and carry on.
+- Never edit .plan/*.jsonl by hand.
+<!-- taskplan:end -->
+<!-- rumdl-enable MD013 -->

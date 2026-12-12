@@ -371,7 +371,8 @@ Four structural choices follow from it:
   the next `cd`.
 
 The full version, with the package conventions, is in
-[`CLAUDE.md`](CLAUDE.md). Open and parked work is in [`TODO.md`](TODO.md).
+[`CLAUDE.md`](CLAUDE.md). Open and parked work is tracked with
+taskplan in [`.plan/`](.plan) (`tp tree`).
 
 ## License
 
