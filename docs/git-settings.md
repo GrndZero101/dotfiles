@@ -33,7 +33,7 @@ a setting comes from: `git config --show-origin --get-regexp '^pull\.'`.
 | `push.followTags` | annotated tags reachable from what you push go up with it | `git config --global push.followTags false` |
 | `branch.sort`, `tag.sort` | `git branch` lists the most recent first; `git tag` puts v1.10 after v1.9 | `git config --global branch.sort refname` |
 | `help.autoCorrect = prompt` | a mistyped command asks whether to run the one git thinks you meant | `git config --global help.autoCorrect show` |
-| [`ignore`](../git/.config/git/ignore) | `.DS_Store` and Claude Code's `.claude/settings.local.json` never show as untracked, in any repo | add `!.DS_Store` to that repo's `.gitignore`, or point `core.excludesFile` elsewhere in `~/.gitconfig` |
+| [`ignore`](../git/.config/git/ignore) | `.DS_Store` and Claude Code's `.claude/settings.local.json` never show as untracked, in any repo | add `!.DS_Store` to that repo's `.gitignore`, or point `core.excludesFile` elsewhere in `~/.gitconfig`. A machine that already has its own `~/.config/git/ignore` makes stow stop on the conflict: move its lines into this file, delete it, then stow |
 
 ## Everyday tasks
 

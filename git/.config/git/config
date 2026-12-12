@@ -8,10 +8,11 @@
 # Aliases: lg1, lg2 and lg3 (lg for short), a branch graph of every ref at
 # three levels of detail; pushf, a force push that can't clobber commits
 # you haven't seen; dft, dshow and dlog, diffs by difftastic. The sibling
-# file ignore is the global ignore list. No identity or credentials: those stay in each machine's
-# ~/.gitconfig, so nothing personal lands in this public repo. Git reads
-# ~/.gitconfig after this file and the last value wins, so one machine can
-# override any line here without touching the repo:
+# file ignore is the global ignore list. No identity or credentials: those
+# stay in each machine's ~/.gitconfig, so nothing personal lands in this
+# public repo. Git reads ~/.gitconfig after this file and the last value
+# wins, so one machine can override any line here without touching the
+# repo:
 #   git config --global core.pager less
 # Each section stands alone; delete one to drop that behaviour. Written for
 # the latest git, from Homebrew (repo-root Brewfile). A distro git ignores
@@ -111,9 +112,10 @@
 	# syntax: reformatting and re-indenting drop out, only real changes
 	# show. For the odd messy diff; delta stays the everyday view, and git
 	# add -p and blame can't use difft. Without difft (brew package) these
-	# fail with "difft: command not found". Its output passes through delta
-	# untouched, and git's pager keeps its colour on. Aliases as in
-	# difftastic's manual: diff.external also hands it renames and modes
+	# fail with "cannot run difft" and "external diff died". Its output
+	# passes through delta untouched, and git's pager keeps its colour on.
+	# Aliases as in difftastic's manual: diff.external also hands it
+	# renames and modes
 	dft = -c diff.external=difft diff
 	dshow = -c diff.external=difft show --ext-diff
 	dlog = -c diff.external=difft log -p --ext-diff
