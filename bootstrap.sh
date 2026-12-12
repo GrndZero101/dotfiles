@@ -11,9 +11,12 @@ DEFAULT_PACKAGES="tmux-full" # the default; the README's tables name it too
 set -eu
 cd "$(dirname "$0")"
 
-say() { printf 'dotfiles: %s\n' "$*"; }
+# Colour on a tty unless NO_COLOR; plain Unicode: fresh boxes lack Nerd Fonts
+c() { if [ -t "$1" ] && [ -z "${NO_COLOR:-}" ]; then printf '\033[%sm%s\033[0m %s\n' "$2" "$3" "$4"; else printf '%s %s\n' "$3" "$4"; fi; }
+say() { c 1 36 dotfiles: "$*"; }
+note() { c 1 33 'dotfiles: ⚠' "$*"; }
 die() {
-  printf 'dotfiles: %s\n' "$*" >&2
+  c 2 '1;31' 'dotfiles: ✖' "$*" >&2
   exit 1
 }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -50,7 +53,7 @@ if [ "${1:-}" = --theme ]; then
   if [ $# -eq 1 ] && { [ -n "$busy" ] || ! have fzf || [ ! -t 1 ]; }; then
     say "themes: $themes"
     say "this machine: ${now:-dark2026 (the default)}. Pick one: ./bootstrap.sh --theme [name]"
-    [ -z "$busy" ] || say "to switch: $busy"
+    [ -z "$busy" ] || note "to switch: $busy"
     exit 0
   fi
   if [ $# -eq 2 ]; then
@@ -88,7 +91,7 @@ fi
 if [ "${1:-}" = --pick ]; then
   [ $# -eq 1 ] || die "--pick chooses the packages; don't name any"
   # ( before each pattern: macOS sh, bash 3.2, ends the $( at an unopened )
-  all=$(for d in */; do case $d in (test/ | docs/) ;; (*) printf '%s ' "${d%/}" ;; esac; done)
+  all=$(for d in */; do case $d in test/ | docs/) ;; *) printf '%s ' "${d%/}" ;; esac done)
   { have fzf && [ -t 1 ]; } ||
     die "--pick needs fzf and a terminal. Name packages instead, ./bootstrap.sh <package>..., from: $all"
   # The preview is expanded later, by the sh that fzf runs it in
@@ -178,9 +181,9 @@ fi
 # The tpm variants' extras are optional (convention 7): warn, don't stop
 if [ -n "$tpm" ]; then
   if ! have brew; then
-    say "note: the tmux picker and status tools come from Homebrew (see Brewfile)"
+    note "the tmux picker and status tools come from Homebrew (see Brewfile)"
   elif ! brew bundle check --file Brewfile >/dev/null 2>&1; then
-    say "note: some tmux tools are missing: brew bundle --file $PWD/Brewfile"
+    note "some tmux tools are missing: brew bundle --file $PWD/Brewfile"
   fi
 fi
 
@@ -214,14 +217,11 @@ if [ -n "$tpm" ]; then
   "$tpm/bin/install_plugins" || die "tmux plugin install failed; rerun, or press prefix + I in tmux"
 fi
 
-# Yazi starts without its plugins and flavor (init.lua guards their setup),
-# but plain, and its task list fills with failed git fetches: fetch them now
-# rather than leave a second manual step. It installs package.toml's revisions.
-# --discard: after a pull brings a new hash, ya mistakes the old download
-# for a local edit and aborts. Plugins are ya's downloads, never edited
-# here, so a mismatch only ever means a stale copy.
-# Its output is shown only on failure: a good run re-fetches every plugin on
-# every bootstrap and prints a screenful of git chatter that reads like errors
+# Yazi starts without its plugins and flavor, but plain, its task list full
+# of failed git fetches: fetch package.toml's revisions now. --discard: after
+# a pull, ya takes a stale download (never edited here) for a local edit and
+# aborts. Output shows only on failure: a good run re-fetches every plugin,
+# a screenful of git chatter that reads like errors
 if [ -n "$yazi" ]; then
   say "installing yazi plugins and flavor"
   log=$(mktemp)
