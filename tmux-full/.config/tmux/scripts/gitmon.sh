@@ -6,9 +6,14 @@
 #     the pane each attached client is looking at: cd, switching panes or
 #     sessions, and a command starting or finishing (git commit, vim)
 #   - fswatch, one per repo on screen, if installed: edited, new and deleted
-#     files, and .git itself (staging, commits, fetches). Changes are
-#     batched over [seconds] (default 5), so a build churning files costs
-#     at most one gitmux a batch. Without fswatch it's once a minute.
+#     files, and .git itself (staging, commits, fetches). The first change
+#     to a repo opens a window of [seconds] (default 5) and gitmux runs as
+#     it closes, so a build churning files costs at most one gitmux a
+#     window. A once-a-second tick from tmux times it: fswatch's own
+#     latency batches nothing with Linux's inotify (a commit came out as
+#     39 batches). Without fswatch it's once a minute. On WSL a repo under
+#     /mnt/c is expected to get no inotify events for changes made from
+#     Windows (not yet tested), so its pill moves only with the pane events.
 # Each refresh runs gitmux once (about 5 processes, its git calls).
 # ~/.gitmux.conf names its colours @thm_red and so on; a subscription to
 # the palette swaps them for the theme's, and refreshes when it changes.
@@ -81,14 +86,14 @@ function root(d, line) {
 function watch(r, f) {
   if (fswatch == "" || r in wpid) return
   f = dir "/watch." ++nw; wfile[r] = f
-  system("fswatch -r -l " latency " --batch-marker=gitmon-batch " q(r) \
+  system("fswatch -r -l 1 " q(r) \
     " >>" q(dir "/ev") " 2>/dev/null & echo $! >" q(f))
   getline wpid[r] < f; close(f)
 }
 function unwatch(r) {
   system("kill " wpid[r] " 2>/dev/null")
   printf "" > wfile[r]; close(wfile[r]) # so cleanup skips it
-  delete wpid[r]; delete wfile[r]
+  delete wpid[r]; delete wfile[r]; delete due[r]
 }
 # gitmux once for a repo, then @gitmux for each session showing it, if
 # it changed. GIT_OPTIONAL_LOCKS=0 stops git status rewriting .git/index,
@@ -114,9 +119,9 @@ BEGIN {
   nt = split("fg red sky yellow green peach mauve", tn, " ")
   fmt = ""; for (i = 1; i <= nt; i++) fmt = fmt " #{@thm_" tn[i] "}"
   print "refresh-client -B " q("gitmon_thm::" substr(fmt, 2))
-  # Without fswatch, a clock: tmux checks subscriptions every second, and
-  # this one changes every minute. (A bare % would start a tmux directive.)
-  if (fswatch == "") print "set -g @gitmon_clock " q("%M") "\nrefresh-client -B " q("gitmon_clock::#{T:@gitmon_clock}")
+  # The tick: tmux checks subscriptions every second, and this one
+  # changes every second. (A bare % would start a tmux directive.)
+  print "set -g @gitmon_tick " q("%S") "\nrefresh-client -B " q("gitmon_tick::#{T:@gitmon_tick}")
   fflush()
 }
 /^%exit/ { exit }
@@ -139,10 +144,17 @@ BEGIN {
   for (i = 1; i <= nt; i++) thm[tn[i]] = v[i]
   for (r in need) refresh(r); next
 }
-/^%subscription-changed gitmon_clock / { for (r in need) refresh(r); next }
-# fswatch: changed paths, then a marker when the batch ends
-/^\// { for (r in wpid) if (index($0, r "/") == 1) stale[r] = 1; next }
-$0 == "gitmon-batch" { for (r in stale) refresh(r); delete stale }
+# Each tick: without fswatch, every repo once a minute; with it, each repo
+# whose window has closed
+/^%subscription-changed gitmon_tick / {
+  t++
+  if (fswatch == "") { if (t % 60 == 0) for (r in need) refresh(r); next }
+  for (r in due) if (t >= due[r]) go[r] = 1
+  for (r in go) { delete due[r]; refresh(r) }
+  delete go; next
+}
+# fswatch: a changed path opens a window for its repo, unless one is open
+/^\// { for (r in wpid) if (index($0, r "/") == 1 && !(r in due)) due[r] = t + latency; next }
 ' >"$dir/cmd" <"$dir/ev" &
 mon=$!
 wait "$mon" || :
