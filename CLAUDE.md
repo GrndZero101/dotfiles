@@ -163,7 +163,9 @@ work **alongside** it and never compete.
   box, design, license.
 - **GitHub Markdown, used for meaning, not decoration:** about 5 alerts in
   the whole README, `<details>` for long reference tables, `<kbd>` for
-  every key binding, one mermaid diagram (the install flow), language-tagged
+  every key binding, one mermaid diagram (the install flow), one demo GIF
+  under the badge and theme screenshots, all from `docs/demo.tape` (re-run
+  `vhs docs/demo.tape` after a visible change), language-tagged
   code fences, relative links. No hand-maintained table of contents.
 - **The repo is public.** No secrets; review before every push. Confirm
   with the user before pushing.

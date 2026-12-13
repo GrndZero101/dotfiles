@@ -7,6 +7,8 @@ fresh box; plain `stow` runs it day to day.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![tmux-full in Dark 2026: the git pill picks up a change, then theme.sh switches to Tokyo Night Storm in fzf](docs/demo.gif)
+
 ## Quick start
 
 ```sh
@@ -253,6 +255,14 @@ tmux kill-server
 ./theme.sh                    # choose in fzf, previewing each palette
 ./theme.sh tokyonight-storm   # or by name
 ```
+
+| `dark2026` | `tokyonight-storm` |
+|---|---|
+| ![tmux-full's status line in Dark 2026](docs/theme-dark2026.png) | ![tmux-full's status line in Tokyo Night Storm](docs/theme-tokyonight-storm.png) |
+
+The demo and these screenshots are recorded with [VHS](https://github.com/charmbracelet/vhs)
+from [`docs/demo.tape`](docs/demo.tape), in a throwaway home and tmux
+server: `vhs docs/demo.tape` from the repo root makes them again.
 
 It writes `~/.config/tmux/theme.conf`, outside the repo, so machines can
 differ and the repo stays clean, and prints the Ghostty `theme =` to match.
