@@ -26,4 +26,7 @@
 | `tp open ID --terminal --print` | the command that would open a terminal (or `--claude`, `--browser`) on a task; `tp ui` is the owner's screen |
 | `tp --full CMD` | whole task objects, as 0.9.0 printed them, for a script that reads a field the lean output drops; `TP_FULL=1` does the same |
 
+Any id may be given short: `T-1` for `T-0001`, `m-2` for `M-0002`, `api:t-3` for `api:T-0003`.
+`tp` stores and prints the full id.
+
 `tp` treats a `TP_*` variable set to the empty string as unset.
