@@ -2,25 +2,27 @@
 
 ## The owner's tasks, focus and the tree
 
-A task only the owner can do — plug something in, decide, sign in somewhere — is theirs: add it
-with `--owner human` (or `tp edit ID --owner human` when you find one), and write it as a runbook
-(below). `tp next` never hands you such a task. `tp mine` lists everything waiting on the owner,
-ranked by what it frees; `tp unlock M-ID` shows what stands between a milestone and done, across
-projects; `tp tree` shows every milestone, its health and who holds each task. A focused milestone
-(`★ focus` in the tree, "### Focus" in the session brief) is the owner's signal of what they want
-finished: suggest its work first. It is not a rule, and never limits what you may start.
+A task only the owner can do — plug something in, decide, sign in somewhere — is theirs: add it with
+`--owner human` (or `tp task edit ID --owner human` when you find one), and write it as a runbook
+(below). `tp task next` never hands you such a task. `tp mine` lists everything waiting on the
+owner, ranked by what it frees; `tp plan unlock M-ID` shows what stands between a milestone and
+done, across projects; `tp tree` shows every milestone, its health and who holds each task. A
+focused milestone (`★ focus` in the tree, "### Focus" in the session brief) is the owner's signal of
+what they want finished: suggest its work first. It is not a rule, and never limits what you may
+start.
 
-When `tp start`, `tp done` or `tp approve` refuses with `E_DEPS_NOT_DONE`, `details.frontier` says
-what the whole chain is waiting on: `agent` ids are work you can take now; `yours` (named from the
-owner's side) are the owner's, so say they wait on them and don't route around them; and `blocked`,
-`stuck` and `held` need unblocking, a fix for a cancelled dependency, or another project's work.
+When `tp task start`, `tp task done` or `tp task approve` refuses with `E_DEPS_NOT_DONE`,
+`details.frontier` says what the whole chain is waiting on: `agent` ids are work you can take now;
+`yours` (named from the owner's side) are the owner's, so say they wait on them and don't route
+around them; and `blocked`, `stuck` and `held` need unblocking, a fix for a cancelled dependency, or
+another project's work.
 
 ## Checkpoints
 
 A checkpoint (`C-0001`, kind `checkpoint`) is where the run stops until the owner has reviewed it.
-A project may require a checkpoint after work carrying some tags: `tp check` reports
+A project may require a checkpoint after work carrying some tags: `tp store check` reports
 `missing-checkpoint`, and when planning such work, add the checkpoint after its milestone yourself
-(`tp add "Review ..." --kind checkpoint --dep M-ID`). `tp done` may add one itself
+(`tp task add "Review ..." --kind checkpoint --dep M-ID`). `tp task done` may add one itself
 (`added_checkpoint` in its output).
 
 ## Writing a person's task
@@ -45,7 +47,7 @@ able to finish it without opening anything but the task. Use this shape:
 
 ### Report back
 ```bash
-tp approve C-0005 --note "both items created"
+tp task approve C-0005 --note "both items created"
 ```
 
 Sources: <the vendor's reference page for each external step> (checked YYYY-MM-DD)
@@ -68,25 +70,25 @@ Sources: <the vendor's reference page for each external step> (checked YYYY-MM-D
   pages, and list what you used under `Sources:` with the date checked. Steps inside the repo,
   its own scripts and commands, are checked by running them instead.
 - **When you can check the outcome, make that check the task's verify**
-  (`tp edit C-ID --verify "..."`), so `tp approve` proves the step worked.
+  (`tp task edit C-ID --verify "..."`), so `tp task approve` proves the step worked.
 - **Never ask the person to paste a secret** into a note, a file or the chat.
 - **Say what it unblocks and roughly how long it takes**, so the owner can pick the cheap,
   high-value ones first.
-- **A decision** is recorded with `tp ask ... --option`, not written as a person's task: it gives
-  the options, what each costs, and your recommendation, instead of steps (see Decisions).
+- **A decision** is recorded with `tp question ask ... --option`, not written as a person's task: it
+  gives the options, what each costs, and your recommendation, instead of steps (see Decisions).
 - **Bring an older person's task up to this shape** whenever you touch it.
 
-`tp check`, `tp add` and `tp edit` warn `no-steps` for an open checkpoint, or an open task of the
-owner's, with no `### Steps` heading. The warning never fails a command; fix it with
-`tp edit C-ID --desc-file steps.md`.
+`tp store check`, `tp task add` and `tp task edit` warn `no-steps` for an open checkpoint, or an
+open task of the owner's, with no `### Steps` heading. The warning never fails a command; fix it
+with `tp task edit C-ID --desc-file steps.md`.
 
 ## Questions
 
-When you genuinely cannot proceed without the answer, `tp ask` first, then
-`tp block ID --needs-decision --reason "..."` and move to `tp next --start --brief`. Never unblock
-such a task yourself; it waits for `tp answer`. When the owner answers in an attended session,
-record it: `tp answer ID N "their answer"`. When the question is a choice between a few options,
-make it a decision (below).
+When you genuinely cannot proceed without the answer, `tp question ask` first, then
+`tp task block ID --needs-decision --reason "..."` and move to `tp task next --start --brief`. Never
+unblock such a task yourself; it waits for `tp question answer`. When the owner answers in an
+attended session, record it: `tp question answer ID N "their answer"`. When the question is a choice
+between a few options, make it a decision (below).
 
 ## Decisions
 
@@ -104,7 +106,7 @@ only when no option is safe to build on yet; it blocks the item until the decisi
 needs no recommendation.
 
 ```bash
-tp ask T-0012 "Which session store?" \
+tp question ask T-0012 "Which session store?" \
   --option "Redis: a new service to run" \
   --option "Postgres table: one migration, slower under load" \
   --recommend b --context "Sessions are read on every request; we expect ~50 rps."
@@ -116,22 +118,30 @@ are genuinely unsure, and then use `--blocking`. `--context` is the few lines th
 choose, not the history.
 
 **Serving decisions as multiple choice.** When the owner asks for their decisions, or, unprompted,
-when a blocking decision holds work (at session start, or when `tp next` has nothing ready):
+when a blocking decision holds work (at session start, or when `tp task next` has nothing ready):
 
-1. Read them: `tp decisions --json` (`--all-projects` across the registry). Blocking ones come
-   first, then those whose settling frees the most.
+1. Read them: `tp question decisions --json` (`--all-projects` across the registry). Blocking ones
+   come first, then those whose settling frees the most.
+
 2. Ask up to four per prompt. Each question carries the decision's context. Its options are the
    decision's, recommended one first and labelled `(Recommended)`, each with its cost as the
    description, then a last option, "Let the agent decide". The prompt's own free-text answer is a
    custom answer.
+
 3. Record exactly what the owner chose:
-   - an option: `tp decide ID N KEY`
-   - "(Recommended)" chosen: `tp decide ID N --recommended`
-   - "Let the agent decide": `tp decide ID N --agent`
-   - free text: `tp answer ID N "their words"`
+   - an option: `tp question decide ID N KEY`
+   - "(Recommended)" chosen: `tp question decide ID N --recommended`
+   - "Let the agent decide": `tp question decide ID N --agent`
+   - free text: `tp question answer ID N "their words"`
+
+   Several chosen the same way settle in one call, all or none:
+   `tp question decide T-0012:1 M-0004:all --recommended` (`ID:all` is every decision on ID still
+   waiting on the owner; a key such as `b` after the targets applies to each). A bad target
+   settles nothing, and the error names it in `details.target`.
+
 4. Report what each settled, unblocked (`unblocked`) or created as rework (`rework`).
 
-**Settling one handed to you.** A decision the owner hands to you (`tp decide ID N --agent`) is
-yours to settle: `tp decide ID N KEY --note "why"`. `tp done` refuses the item while one is
-unsettled (`E_OPEN_DECISION`). Otherwise, never settle a decision yourself: record only what the
-owner chose, in that session.
+**Settling one handed to you.** A decision the owner hands to you
+(`tp question decide ID N --agent`) is yours to settle: `tp question decide ID N KEY --note "why"`.
+`tp task done` refuses the item while one is unsettled (`E_OPEN_DECISION`). Otherwise, never settle
+a decision yourself: record only what the owner chose, in that session.
