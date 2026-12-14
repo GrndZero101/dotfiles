@@ -33,17 +33,17 @@ able to finish it without opening anything but the task. Use this shape:
 
 ````markdown
 **Unblocks:** T-0040 first start → 6 more · **Time:** ~10 min
-**You need:** 1Password desktop, signed in to the Estate vault
+**You need:** 1Password desktop, signed in to the Team vault
 
 ### Steps
 1. Create the signing key:
    ```bash
-   op item create --vault Estate --category password --title "idp/secret-key"
+   op item create --vault Team --category password --title "auth/secret-key"
    ```
-2. In the 1Password app: **Estate → idp/secret-key → Share → Service account "idp"**
+2. In the 1Password app: **Team → auth/secret-key → Share → Service account "auth"**
 
 ### Done when
-- `op item get idp/secret-key --vault Estate --fields password` prints a value
+- `op item get auth/secret-key --vault Team --fields password` prints a value
 
 ### Report back
 ```bash
