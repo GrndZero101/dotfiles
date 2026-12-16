@@ -131,9 +131,11 @@ The repo is cloned to `~/.config/dotfiles`. Override it with
   `apt-get update` and `upgrade` through `sudo` (the one place this repo
   uses it, so the box's own password prompt applies; as root, no `sudo`).
   uv tools and npm packages wait 7 days after release, which sidesteps
-  most hijacked releases. A missing tool is skipped, a failed step doesn't
-  stop the rest, and `upd -n` shows the commands without running them.
-  Needs `~/.local/bin` on `PATH`.
+  most hijacked releases. uv remembers the wait per tool, so a plain
+  `uv tool upgrade` keeps it too; for an urgent fix, run
+  `uv tool upgrade <tool> --exclude-newer false`. A missing tool is
+  skipped, a failed step doesn't stop the rest, and `upd -n` shows the
+  commands without running them. Needs `~/.local/bin` on `PATH`.
 - **`zsh-minimal`** and **`zsh-antidote`**: for fresh boxes and containers
   only, never a shell-config machine (see Coexisting with shell-config).
   `zsh-antidote` installs its plugins on first start.

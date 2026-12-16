@@ -30,9 +30,10 @@ scenario() {
   chmod +x "$bin/id"
 }
 
-# fake NAME [EXIT]: a tool that logs "NAME args" and exits with EXIT
+# fake NAME [EXIT]: a tool that logs "NAME [arg] [arg]..." and exits with
+# EXIT. One bracket pair per argument, so '7 days' and 7 days differ
 fake() {
-  printf '#!/bin/sh\necho "%s $*" >>"%s"\nexit %s\n' "$1" "$log" "${2:-0}" >"$bin/$1"
+  printf '#!/bin/sh\n{ printf %%s %s; printf " [%%s]" "$@"; echo; } >>"%s"\nexit %s\n' "$1" "$log" "${2:-0}" >"$bin/$1"
   chmod +x "$bin/$1"
 }
 all_fakes() { for t in uv brew npm claude kiro-cli sudo apt-get; do fake "$t"; done; }
@@ -49,9 +50,9 @@ scenario all 1000
 all_fakes
 run
 check "every tool, in order, with the cooldowns" log_is \
-  'uv self update' 'uv tool upgrade --all --exclude-newer 7 days' \
-  'brew update' 'brew upgrade' 'npm update -g --min-release-age 7' \
-  'claude update' 'kiro-cli update' 'sudo apt-get update' 'sudo apt-get upgrade'
+  'uv [self] [update]' 'uv [tool] [upgrade] [--all] [--exclude-newer] [7 days]' \
+  'brew [update]' 'brew [upgrade]' 'npm [update] [-g] [--min-release-age] [7]' \
+  'claude [update]' 'kiro-cli [update]' 'sudo [apt-get] [update]' 'sudo [apt-get] [upgrade]'
 check "every tool: exit 0" [ "$status" -eq 0 ]
 check "every tool: says done" says "$out" 'dotfiles: done'
 
@@ -59,7 +60,7 @@ scenario root 0
 fake sudo
 fake apt-get
 run
-check "root: apt-get without sudo" log_is 'apt-get update' 'apt-get upgrade'
+check "root: apt-get without sudo" log_is 'apt-get [update]' 'apt-get [upgrade]'
 
 scenario nosudo 1000
 fake apt-get
@@ -72,7 +73,7 @@ scenario failure 1000
 all_fakes
 fake npm 1
 run
-check "failure: later steps still run" says "$log" 'kiro-cli update'
+check "failure: later steps still run" says "$log" 'kiro-cli \[update\]'
 check "failure: names the failed step" says "$err" 'npm'
 check "failure: exit 1" [ "$status" -eq 1 ]
 

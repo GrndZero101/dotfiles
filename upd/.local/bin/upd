@@ -41,7 +41,9 @@ have uv && run uv self update
 # The 7-day cooldown on uv and npm, where hijacked releases land and are
 # pulled within hours. Not on brew: formulae change only through reviewed
 # PRs with pinned checksums. Passed here, not in uv.toml or .npmrc, so
-# project lockfiles keep resolving the latest
+# projects keep resolving the latest. uv also records it in each tool's
+# receipt, so it holds between runs too; for an urgent fix, run
+# `uv tool upgrade <tool> --exclude-newer false`
 have uv && run uv tool upgrade --all --exclude-newer '7 days'
 have brew && run brew update
 have brew && run brew upgrade

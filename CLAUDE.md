@@ -117,7 +117,9 @@ work **alongside** it and never compete.
   optional. A distro git ignores keys it doesn't know but dies on values it
   doesn't know: 22.04's 2.34 refuses `zdiff3`.
 - **No pinning, anywhere: always the latest.** tpm plugins, antidote,
-  zsh-vi-mode and fzf track their default branches. yazi's `package.toml`
+  zsh-vi-mode and fzf track their default branches. The one lag: `upd`
+  takes uv tools and npm globals 7 days after release, against hijacked
+  releases. yazi's `package.toml`
   records revisions because `ya pkg` requires it; `ya pkg upgrade` moves
   them, when asked. Updates are explicit
   commands (README, Updating), never automatic at startup.
@@ -158,7 +160,9 @@ work **alongside** it and never compete.
   shellcheck clean (`install.sh` with `--shell=sh`), formatted with
   `shfmt --indent=2 --case-indent`. Output is prefixed `dotfiles: `;
   progress to stdout, errors to stderr. Exit 0 means done; non-zero means
-  nothing was half-done. Never use `stow --adopt`.
+  nothing was half-done (`upd` excepted: its updates are independent, so
+  it finishes the rest and exits 1 naming the failed ones). Never use
+  `stow --adopt`.
 - **README:** order is title and tagline, badges (only true ones: MIT now,
   CI once it exists), quick start (one-liner first), packages, usage,
   updating, uninstalling, coexisting with shell-config, testing on a fresh
