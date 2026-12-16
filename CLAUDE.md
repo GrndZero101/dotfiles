@@ -95,7 +95,9 @@ work **alongside** it and never compete.
 - This workstation runs shell-config. Tool shell hooks it needs (e.g.
   zoxide for sesh) belong in the active shell-config profile, not here.
 - Nothing is ever written outside `$HOME`. No `sudo`, no `/etc`, no system
-  packages: print the install hint instead.
+  packages: print the install hint instead. One exception, the owner's
+  call (2026-12-16): `upd` runs `apt-get update` and `upgrade` through
+  `sudo`, interactively, so the box's own prompts and policy apply.
 - The canonical shell-config checkout is whichever one `~/.zshenv` links
   to (`readlink -f ~/.zshenv`); on 2026-10-17 that was
   `~/projects/github/GrndZero101/shell-config`. Compare the zsh packages

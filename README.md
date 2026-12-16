@@ -69,6 +69,7 @@ The repo is cloned to `~/.config/dotfiles`. Override it with
 | [`ghostty`](ghostty) | Ghostty with a Nerd Font and the 2026 themes, following the desktop's light or dark | Ghostty; IosevkaTerm Nerd Font | ✅ |
 | [`yazi`](yazi) | The Yazi file manager: catppuccin, git signs, starship header; also native Windows | yazi; plugins from `ya pkg install` | ✅ |
 | [`claude`](claude) | Claude Code's status line: the path, git branch and repo state | Claude Code; git optional | ✅ |
+| [`upd`](upd) | `upd`: updates uv and its tools, brew, npm globals, Claude Code, Kiro CLI and apt in one go | the tools it updates; skips the rest | ✅ |
 | [`zsh-minimal`](zsh-minimal) | `~/.zshrc` for fresh boxes: history, completion menu, vi mode; no plugins | zsh | ❌ fresh boxes and containers only |
 | [`zsh-antidote`](zsh-antidote) | `zsh-minimal` plus zsh-vi-mode and fzf, by antidote; works offline | zsh, git; curl or wget for fzf | ❌ fresh boxes and containers only |
 
@@ -124,6 +125,15 @@ The repo is cloned to `~/.config/dotfiles`. Override it with
   upstream (`↑1↓2`) and markers for conflicts, staged, unstaged and
   untracked changes and stashes (`!+*?≡`); without git, the path alone. It
   needs one line in `~/.claude/settings.json` (below).
+- **`upd`**: one command, `~/.local/bin/upd`, for the updates typed by hand
+  every week: `uv self update`, `uv tool upgrade --all`, `brew update` and
+  `upgrade`, `npm update -g`, `claude update`, `kiro-cli update`, then
+  `apt-get update` and `upgrade` through `sudo` (the one place this repo
+  uses it, so the box's own password prompt applies; as root, no `sudo`).
+  uv tools and npm packages wait 7 days after release, which sidesteps
+  most hijacked releases. A missing tool is skipped, a failed step doesn't
+  stop the rest, and `upd -n` shows the commands without running them.
+  Needs `~/.local/bin` on `PATH`.
 - **`zsh-minimal`** and **`zsh-antidote`**: for fresh boxes and containers
   only, never a shell-config machine (see Coexisting with shell-config).
   `zsh-antidote` installs its plugins on first start.
@@ -356,6 +366,7 @@ when you ask; nothing updates itself at startup.
 
 | What | Command |
 |---|---|
+| Every tool on the box (uv, brew, npm, Claude Code, Kiro CLI, apt) | `upd`, from the `upd` package |
 | The repo | re-run the one-liner, or `git -C ~/.config/dotfiles pull` |
 | `brew` package's tools | `brew bundle --file ~/.config/homebrew/Brewfile` (installs and upgrades) |
 | `tmux-full` / `tmux-compact` / `tmux-quiet` / `tmux-raidboss` plugins | <kbd>C-Space</kbd> <kbd>U</kbd>, then type `all` and press <kbd>Enter</kbd> |

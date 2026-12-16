@@ -62,8 +62,9 @@ else
   warn "ghostty not installed; Ghostty config not checked"
 fi
 
-# Scripts: shellcheck picks sh or bash from each shebang
-scripts=$(find . -name '*.sh' -not -path './.git/*' | sort)
+# Scripts: shellcheck picks sh or bash from each shebang. upd is a command
+# on PATH, so it has no .sh to find it by
+scripts="$(find . -name '*.sh' -not -path './.git/*' | sort) ./upd/.local/bin/upd"
 if have shellcheck; then
   for f in $scripts; do
     if shellcheck "$f"; then ok "$f"; else fail "$f"; fi

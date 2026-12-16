@@ -1,0 +1,76 @@
+#!/bin/sh
+# upd: updates every tool on this box in one command: uv and its tools, brew,
+# npm's global packages, Claude Code, Kiro CLI and apt. Tools that aren't
+# installed are skipped. `upd -n` prints the commands without running them.
+set -eu
+
+usage() { echo 'usage: upd [-n]' >&2; }
+dry=
+case "${1:-}" in
+  '') ;;
+  -n) dry=1 ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
+[ "$#" -le 1 ] || {
+  usage
+  exit 2
+}
+
+have() { command -v "$1" >/dev/null 2>&1; }
+failed=
+ran=
+
+# A failing step doesn't stop the rest: one broken updater shouldn't leave
+# every other tool stale. Failures are listed at the end instead
+run() {
+  ran=1
+  if [ -n "$dry" ]; then
+    echo "dotfiles: would run: $*"
+    return
+  fi
+  echo "dotfiles: $*"
+  if "$@"; then :; else failed="${failed:+$failed, }$*"; fi
+}
+
+# Each tool's own updater, never brew's copy: uv and claude are always the
+# native installs here, so a brew-installed one fails loudly below
+have uv && run uv self update
+# The 7-day cooldown on uv and npm, where hijacked releases land and are
+# pulled within hours. Not on brew: formulae change only through reviewed
+# PRs with pinned checksums. Passed here, not in uv.toml or .npmrc, so
+# project lockfiles keep resolving the latest
+have uv && run uv tool upgrade --all --exclude-newer '7 days'
+have brew && run brew update
+have brew && run brew upgrade
+# After brew, so it runs under brew's freshly upgraded node
+have npm && run npm update -g --min-release-age 7
+have claude && run claude update
+have kiro-cli && run kiro-cli update
+
+# apt last: it's the one that may stop and ask. sudo prompts as this box is
+# configured; root (a container) needs no sudo, and with neither there's
+# nothing to run, so say what to run instead of failing
+if have apt-get; then
+  if [ "$(id -u)" -eq 0 ]; then
+    run apt-get update
+    run apt-get upgrade
+  elif have sudo; then
+    run sudo apt-get update
+    run sudo apt-get upgrade
+  else
+    ran=1
+    echo 'dotfiles: no sudo; as root, run: apt-get update && apt-get upgrade'
+  fi
+fi
+
+if [ -z "$ran" ]; then
+  echo 'dotfiles: nothing to update'
+elif [ -n "$failed" ]; then
+  echo "dotfiles: failed: $failed (see above)" >&2
+  exit 1
+else
+  echo 'dotfiles: done'
+fi
