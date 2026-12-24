@@ -8,8 +8,8 @@ A task only the owner can do — plug something in, decide, sign in somewhere �
 owner, ranked by what it frees; `tp plan unlock M-ID` shows what stands between a milestone and
 done, across projects; `tp tree` shows every milestone, its health and who holds each task. A
 focused milestone (`★ focus` in the tree, "### Focus" in the session brief) is the owner's signal of
-what they want finished: suggest its work first. It is not a rule, and never limits what you may
-start.
+what they want finished: `tp task next` offers its work before other work of the same priority. It
+orders, and never limits what you may start.
 
 When `tp task start`, `tp task done` or `tp task approve` refuses with `E_DEPS_NOT_DONE`,
 `details.frontier` says what the whole chain is waiting on: `agent` ids are work you can take now;
@@ -69,6 +69,12 @@ Sources: <the vendor's reference page for each external step> (checked YYYY-MM-D
   session has (context7, a vendor's docs server) first, else a web search and the vendor's own
   pages, and list what you used under `Sources:` with the date checked. Steps inside the repo,
   its own scripts and commands, are checked by running them instead.
+- **Link everything a step asks the person to read.** `tp ui` opens a task's linked docs and refs
+  in one key; a file named only in prose means opening it by hand. Link a tp doc with
+  `tp doc link D-ID C-ID` (or `--doc D-ID` on `tp task add`), a repository file with
+  `tp task edit C-ID --add-ref docs/DESIGN.md`, and one section of it as
+  `docs/DESIGN.md#width-tiers`, the heading's GitHub-style anchor, which `tp store check`
+  verifies. Name the exact section in the step too; a section that does not exist is a dead end.
 - **When you can check the outcome, make that check the task's verify**
   (`tp task edit C-ID --verify "..."`), so `tp task approve` proves the step worked.
 - **Never ask the person to paste a secret** into a note, a file or the chat.
@@ -79,8 +85,10 @@ Sources: <the vendor's reference page for each external step> (checked YYYY-MM-D
 - **Bring an older person's task up to this shape** whenever you touch it.
 
 `tp store check`, `tp task add` and `tp task edit` warn `no-steps` for an open checkpoint, or an
-open task of the owner's, with no `### Steps` heading. The warning never fails a command; fix it
-with `tp task edit C-ID --desc-file steps.md`.
+open task of the owner's, with no `### Steps` heading; fix it with
+`tp task edit C-ID --desc-file steps.md`. They warn `unlinked-ref` or `unlinked-doc` when such a
+task names a repository file or a doc outside fenced code without linking it; the warning gives
+the command that links it. None of these warnings fails a command.
 
 ## Questions
 
